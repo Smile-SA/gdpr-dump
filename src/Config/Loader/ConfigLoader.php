@@ -16,8 +16,11 @@ final class ConfigLoader implements ConfigLoaderInterface
      */
     private array $loadedTemplates = [];
 
+    private ExtendsResolver $extendsResolver;
+
     public function __construct(private FileLocatorInterface $fileLocator)
     {
+        $this->extendsResolver = new ExtendsResolver($this->fileLocator, new ExtendsPatternScanner());
     }
 
     /**
@@ -53,9 +56,8 @@ final class ConfigLoader implements ConfigLoaderInterface
 
         // Recursively load parent config files
         if (isset($data['extends'])) {
-            $fileNames = (array) $data['extends'];
-            $currentDirectory = dirname($fileName);
-            $this->loadParentFiles($fileNames, $config, $currentDirectory);
+            $fileNames = $this->extendsResolver->resolve($data['extends'], $fileName);
+            $this->loadParentFiles($fileNames, $config);
             unset($data['extends']);
         }
 
@@ -68,11 +70,9 @@ final class ConfigLoader implements ConfigLoaderInterface
      * @param string[] $fileNames
      * @throws ConfigException
      */
-    private function loadParentFiles(array $fileNames, ConfigInterface $config, string $currentDirectory): void
+    private function loadParentFiles(array $fileNames, ConfigInterface $config): void
     {
         foreach ($fileNames as $fileName) {
-            $fileName = $this->fileLocator->locate($fileName, $currentDirectory);
-
             // Load the parent file if it was not already loaded
             if (!in_array($fileName, $this->loadedTemplates, true)) {
                 $this->loadFile($fileName, $config);

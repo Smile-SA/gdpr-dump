@@ -1,4 +1,11 @@
 ---
+# Extend a built-in template, one or more files, and/or files matched by a regex:
+# extends:
+#     - magento2
+#     - path: vendor
+#       pattern: '^[^/]+/[^/]+/gdpr\.yaml$'
+#     - path: app/code
+#       pattern: '^[^/]+/[^/]+/gdpr\.yaml$'
 extends: 'magento2'
 version: '2.4.7'
 

@@ -17,4 +17,13 @@ interface FileLocatorInterface
      * @throws FileNotFoundException
      */
     public function locate(string $path, ?string $currentDirectory = null): string;
+
+    /**
+     * Resolves the absolute path of a directory.
+     *
+     * Relative paths are resolved from $currentDirectory when provided.
+     *
+     * @throws FileNotFoundException
+     */
+    public function locateDirectory(string $path, ?string $currentDirectory = null): string;
 }
