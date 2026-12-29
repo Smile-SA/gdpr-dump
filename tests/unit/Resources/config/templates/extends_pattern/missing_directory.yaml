@@ -1,0 +1,6 @@
+---
+extends:
+    - path: not_a_directory
+      pattern: '.*'
+
+tables: {}

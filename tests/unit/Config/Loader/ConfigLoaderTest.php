@@ -8,6 +8,7 @@ use Smile\GdprDump\Config\Config;
 use Smile\GdprDump\Config\Loader\ConfigLoader;
 use Smile\GdprDump\Config\Loader\FileLocator;
 use Smile\GdprDump\Config\Loader\FileNotFoundException;
+use Smile\GdprDump\Config\Loader\InvalidExtendsException;
 use Smile\GdprDump\Config\Loader\ParseException;
 use Smile\GdprDump\Tests\Unit\TestCase;
 
@@ -55,6 +56,59 @@ final class ConfigLoaderTest extends TestCase
 
         $this->expectException(FileNotFoundException::class);
         $configLoader->load('not_exists.yaml', $config);
+    }
+
+    /**
+     * Test loading configuration files matched by an "extends" pattern.
+     */
+    public function testLoadWithExtendsPattern(): void
+    {
+        $config = new Config();
+        $configLoader = $this->createConfigLoader();
+        $configLoader->load($this->getResource('config/templates/extends_pattern/child.yaml'), $config);
+
+        $tablesConfig = $config->get('tables');
+
+        $this->assertArraySubset(['table_zebra' => ['truncate' => true]], $tablesConfig);
+        $this->assertArraySubset(['table_acme' => ['limit' => 5]], $tablesConfig);
+    }
+
+    /**
+     * Test that a pattern with no matches does not fail.
+     */
+    public function testLoadWithExtendsPatternAndNoMatches(): void
+    {
+        $config = new Config();
+        $configLoader = $this->createConfigLoader();
+        $configLoader->load($this->getResource('config/templates/extends_pattern/no_matches.yaml'), $config);
+
+        $this->assertArraySubset(['table_local' => ['limit' => 1]], $config->get('tables'));
+    }
+
+    /**
+     * Test that a pattern matching the current configuration file does not recurse infinitely.
+     */
+    public function testLoadWithExtendsPatternExcludesCurrentFile(): void
+    {
+        $config = new Config();
+        $configLoader = $this->createConfigLoader();
+        $configLoader->load($this->getResource('config/templates/extends_pattern/self_reference/main.yaml'), $config);
+
+        $tablesConfig = $config->get('tables');
+        $this->assertArraySubset(['table_local' => ['limit' => 42]], $tablesConfig);
+        $this->assertArraySubset(['table_other' => ['limit' => 1]], $tablesConfig);
+    }
+
+    /**
+     * Assert that an exception is thrown when an "extends" pattern is invalid.
+     */
+    public function testInvalidExtendsPattern(): void
+    {
+        $config = new Config();
+        $configLoader = $this->createConfigLoader();
+
+        $this->expectException(InvalidExtendsException::class);
+        $configLoader->load($this->getResource('config/templates/extends_pattern/invalid_regex.yaml'), $config);
     }
 
     /**

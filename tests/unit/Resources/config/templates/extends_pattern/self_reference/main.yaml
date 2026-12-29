@@ -1,0 +1,8 @@
+---
+extends:
+    - path: .
+      pattern: '^[^/]+\.yaml$'
+
+tables:
+    table_local:
+        limit: 42

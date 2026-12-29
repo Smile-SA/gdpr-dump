@@ -48,6 +48,22 @@ final class FileLocator implements FileLocatorInterface
     }
 
     /**
+     * @inheritdoc
+     */
+    public function locateDirectory(string $path, ?string $currentDirectory = null): string
+    {
+        if ($this->isAbsolutePath($path)) {
+            return $this->realpathDirectory($path);
+        }
+
+        if ($currentDirectory !== null) {
+            $path = $currentDirectory . '/' . $path;
+        }
+
+        return $this->realpathDirectory($path);
+    }
+
+    /**
      * Locate the config templates.
      *
      * @return array<string, string>
@@ -85,6 +101,21 @@ final class FileLocator implements FileLocatorInterface
         $realpath = realpath($path);
         if ($realpath === false) {
             throw new FileNotFoundException(sprintf('The file "%s" was not found.', $path));
+        }
+
+        return $realpath;
+    }
+
+    /**
+     * Get the absolute path of a directory.
+     *
+     * @throws FileNotFoundException
+     */
+    private function realpathDirectory(string $path): string
+    {
+        $realpath = realpath($path);
+        if ($realpath === false || !is_dir($realpath)) {
+            throw new FileNotFoundException(sprintf('The directory "%s" was not found.', $path));
         }
 
         return $realpath;

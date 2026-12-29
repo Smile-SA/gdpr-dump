@@ -1,0 +1,8 @@
+---
+extends:
+    - path: modules
+      pattern: '^[^/]+/[^/]+/gdpr\.yaml$'
+
+tables:
+    table_acme:
+        limit: 5

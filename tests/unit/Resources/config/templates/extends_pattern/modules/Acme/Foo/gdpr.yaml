@@ -1,0 +1,4 @@
+---
+tables:
+    table_acme:
+        limit: 100

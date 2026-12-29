@@ -1,0 +1,4 @@
+---
+tables:
+    table_other:
+        limit: 1

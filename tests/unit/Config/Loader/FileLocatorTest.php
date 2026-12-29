@@ -66,6 +66,28 @@ final class FileLocatorTest extends TestCase
     }
 
     /**
+     * Check if the locator can resolve relative directory paths.
+     */
+    public function testResolveRelativeDirectory(): void
+    {
+        $locator = $this->createFileLocator();
+        $resolved = $locator->locateDirectory('extends_pattern/modules', $this->getResource('config/templates'));
+        $this->assertTrue(is_dir($resolved));
+        $this->assertStringEndsWith('extends_pattern/modules', $resolved);
+    }
+
+    /**
+     * Assert that an exception is thrown when a directory is not found.
+     */
+    public function testDirectoryNotFound(): void
+    {
+        $locator = $this->createFileLocator();
+
+        $this->expectException(FileNotFoundException::class);
+        $locator->locateDirectory('not_exists', $this->getResource('config/templates'));
+    }
+
+    /**
      * Assert that an exception is thrown when a file with an absolute path is not found.
      */
     public function testFileWithAbsolutePathNotFound(): void

@@ -1,0 +1,4 @@
+---
+tables:
+    table_zebra:
+        truncate: true

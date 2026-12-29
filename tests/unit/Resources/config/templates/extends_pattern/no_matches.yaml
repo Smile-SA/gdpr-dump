@@ -1,0 +1,8 @@
+---
+extends:
+    - path: modules
+      pattern: '^nomatch/gdpr\.yaml$'
+
+tables:
+    table_local:
+        limit: 1

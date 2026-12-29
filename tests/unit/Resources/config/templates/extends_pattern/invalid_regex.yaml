@@ -1,0 +1,6 @@
+---
+extends:
+    - path: modules
+      pattern: '[invalid'
+
+tables: {}
